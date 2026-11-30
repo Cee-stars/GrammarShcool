@@ -1,0 +1,86 @@
+import { useCallback, useState } from 'react';
+import { NoteEditor } from './components/NoteEditor';
+import { NoteList } from './components/NoteList';
+import { NoteView } from './components/NoteView';
+import { addMet, newNote, type GrammarNote, type Met } from './lib/notes';
+import { useNotes } from './lib/useNotes';
+
+export default function App() {
+  const { notes, status, persisted, save, remove, importNotes } = useNotes();
+  const [openId, setOpenId] = useState<string | null>(null);
+  const [draft, setDraft] = useState<GrammarNote | null>(null);
+
+  // 消された項目を掴み続けないよう、id で引き直す。見つからなければ一覧に戻る。
+  const open = notes.find((note) => note.id === openId) ?? null;
+
+  const saveDraft = useCallback(
+    (note: GrammarNote) => {
+      void save(note);
+      setDraft(null);
+      // 書いたものはそのまま読む画面に出す。保存できた手応えになる。
+      setOpenId(note.id);
+    },
+    [save],
+  );
+
+  /** 似た項目に出会った文を足して終わる。新しい項目を量産しないための近道。 */
+  const attach = useCallback(
+    (target: GrammarNote, met: Met) => {
+      void save(addMet(target, met));
+      setDraft(null);
+      setOpenId(target.id);
+    },
+    [save],
+  );
+
+  const addMetToOpen = useCallback(
+    (met: Met) => {
+      if (!open) return;
+      void save(addMet(open, met));
+    },
+    [open, save],
+  );
+
+  const removeOpen = useCallback(() => {
+    if (!openId) return;
+    void remove(openId);
+    setOpenId(null);
+  }, [openId, remove]);
+
+  if (draft) {
+    return (
+      <NoteEditor
+        key={draft.id}
+        draft={draft}
+        notes={notes}
+        onSave={saveDraft}
+        onAttach={attach}
+        onCancel={() => setDraft(null)}
+      />
+    );
+  }
+
+  if (open) {
+    return (
+      <NoteView
+        key={open.id}
+        note={open}
+        onBack={() => setOpenId(null)}
+        onEdit={() => setDraft(open)}
+        onAddMet={addMetToOpen}
+        onRemove={removeOpen}
+      />
+    );
+  }
+
+  return (
+    <NoteList
+      notes={notes}
+      status={status}
+      persisted={persisted}
+      importNotes={importNotes}
+      onOpen={setOpenId}
+      onNew={() => setDraft(newNote())}
+    />
+  );
+}

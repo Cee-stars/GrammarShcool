@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <!-- viewport-fit=cover でノッチの内側まで使い、余白は CSS の safe-area で取る。 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>GrammarShcool — 自分の文法書</title>
+
+    <meta name="description" content="学んだ文法を、出会った文ごと残しておく自分用の文法書。" />
+    <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1d1d1f" media="(prefers-color-scheme: dark)" />
+
+    <!-- ホーム画面に追加したときに全画面のアプリとして開く。 -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="GrammarShcool" />
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <div id="boot-error" hidden>
+      <h1>読み込めませんでした</h1>
+      <p>下の内容をそのまま伝えてもらえれば原因を特定できます。</p>
+      <code id="boot-error-detail"></code>
+    </div>
+
+    <script>
+      // モジュールの構文エラーは白画面になり、何が起きたのか分からなくなる。
+      // 起動できなかったことだけは必ず画面に出す。
+      (function () {
+        var box = document.getElementById('boot-error');
+        var detail = document.getElementById('boot-error-detail');
+
+        function show(message) {
+          if (!box.hidden) return;
+          box.hidden = false;
+          detail.textContent = message + '\n\n' + navigator.userAgent;
+        }
+
+        // 画面が出ていれば起動は成功している。以降の失敗はここでは扱わない。
+        function started() {
+          var root = document.getElementById('root');
+          return !!(root && root.firstChild);
+        }
+
+        // 第 3 引数の true が要る。スクリプトや CSS の読み込み失敗は
+        // window までバブリングせず、キャプチャフェーズでしか拾えない。
+        window.addEventListener(
+          'error',
+          function (event) {
+            if (started()) return;
+            var target = event.target;
+            if (target && target !== window && target.tagName) {
+              show('読み込み失敗: ' + (target.src || target.href || target.tagName));
+              return;
+            }
+            show(event.message || String(event.error || 'unknown error'));
+          },
+          true,
+        );
+
+        window.addEventListener('unhandledrejection', function (event) {
+          if (started()) return;
+          var reason = event.reason;
+          show('unhandled rejection: ' + ((reason && reason.message) || String(reason)));
+        });
+      })();
+    </script>
+
+    <noscript>
+      <p style="font-family: sans-serif; padding: 20px">
+        このアプリは JavaScript が必要です。有効にして開き直してください。
+      </p>
+    </noscript>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
