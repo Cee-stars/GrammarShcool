@@ -480,6 +480,12 @@ th {
   gap: 10px;
 }
 
+/* 見出しが長いと押しどころが 2 行に折れてしまうので、ボタンは縮めない。 */
+.similar li button {
+  flex: none;
+  white-space: nowrap;
+}
+
 #boot-error {
   max-width: 640px;
   margin: 40px auto;
