@@ -1,8 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="文法メモ">
-  <!-- アプリの中で出会った文を囲っている引用のかたち。 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="GrammarShcool">
+  <!-- 引用のかたち（アプリの中で出会った文を囲っているもの）に、名前を 2 行で重ねる。 -->
   <rect width="180" height="180" rx="40" fill="#0071e3"/>
-  <rect x="44" y="50" width="8" height="80" rx="4" fill="#ffffff"/>
-  <rect x="66" y="58" width="70" height="9" rx="4.5" fill="#ffffff"/>
-  <rect x="66" y="82" width="56" height="9" rx="4.5" fill="#ffffff" opacity=".75"/>
-  <rect x="66" y="106" width="40" height="9" rx="4.5" fill="#ffffff" opacity=".5"/>
+  <rect x="26" y="52" width="7" height="76" rx="3.5" fill="#ffffff"/>
+  <g
+    fill="#ffffff"
+    font-family="Inter Display, Inter, -apple-system, BlinkMacSystemFont, Helvetica Neue, sans-serif"
+    font-size="31"
+    font-weight="700"
+    letter-spacing="-1"
+  >
+    <text x="46" y="86">Grammar</text>
+    <text x="46" y="120" opacity=".82">Shcool</text>
+  </g>
 </svg>
