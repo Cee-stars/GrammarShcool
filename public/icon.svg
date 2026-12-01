@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180" role="img" aria-label="文法メモ">
+  <!-- アプリの中で出会った文を囲っている引用のかたち。 -->
+  <rect width="180" height="180" rx="40" fill="#0071e3"/>
+  <rect x="44" y="50" width="8" height="80" rx="4" fill="#ffffff"/>
+  <rect x="66" y="58" width="70" height="9" rx="4.5" fill="#ffffff"/>
+  <rect x="66" y="82" width="56" height="9" rx="4.5" fill="#ffffff" opacity=".75"/>
+  <rect x="66" y="106" width="40" height="9" rx="4.5" fill="#ffffff" opacity=".5"/>
+</svg>
