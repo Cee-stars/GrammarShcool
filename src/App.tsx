@@ -4,9 +4,11 @@ import { NoteList } from './components/NoteList';
 import { NoteView } from './components/NoteView';
 import { addMet, newNote, type GrammarNote, type Met } from './lib/notes';
 import { useNotes } from './lib/useNotes';
+import { reloadFresh, useUpdateCheck } from './lib/useUpdateCheck';
 
 export default function App() {
   const { notes, status, persisted, save, remove, importNotes } = useNotes();
+  const stale = useUpdateCheck();
   const [openId, setOpenId] = useState<string | null>(null);
   const [draft, setDraft] = useState<GrammarNote | null>(null);
 
@@ -47,8 +49,19 @@ export default function App() {
     setOpenId(null);
   }, [openId, remove]);
 
+  const banner = stale && (
+    <div className="update-banner">
+      <span>新しい版が公開されています。</span>
+      <button type="button" className="primary" onClick={reloadFresh}>
+        読み込み直す
+      </button>
+    </div>
+  );
+
   if (draft) {
     return (
+      <>
+        {banner}
       <NoteEditor
         key={draft.id}
         draft={draft}
@@ -57,11 +70,14 @@ export default function App() {
         onAttach={attach}
         onCancel={() => setDraft(null)}
       />
+      </>
     );
   }
 
   if (open) {
     return (
+      <>
+        {banner}
       <NoteView
         key={open.id}
         note={open}
@@ -70,17 +86,21 @@ export default function App() {
         onAddMet={addMetToOpen}
         onRemove={removeOpen}
       />
+      </>
     );
   }
 
   return (
-    <NoteList
+    <>
+      {banner}
+      <NoteList
       notes={notes}
       status={status}
       persisted={persisted}
       importNotes={importNotes}
       onOpen={setOpenId}
       onNew={() => setDraft(newNote())}
-    />
+      />
+    </>
   );
 }
