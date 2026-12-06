@@ -2,12 +2,10 @@ name = "grammarshcool-sync"
 main = "sync-worker.js"
 compatibility_date = "2026-01-01"
 
-# 同期した中身を置く棚。id は自分の KV 名前空間のものに置き換える。
-#   npx wrangler kv namespace create SYNC
-# が出力した id をそのまま貼る。
+# 同期した中身を置く棚。`npx wrangler kv namespace create SYNC` で作ったもの。
 [[kv_namespaces]]
 binding = "SYNC"
-id = "ここに KV 名前空間の id"
+id = "423fd4b624e94f818aff4d8c2df29c1f"
 
 [vars]
 # 自分のサイトからだけに絞る。空にすれば、どのサイトからでも読み書きできる
