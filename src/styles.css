@@ -141,22 +141,26 @@ textarea:focus {
   box-shadow: 0 0 0 4px var(--accent-soft);
 }
 
+/*
+ * 入力欄は中身に合わせて自分で伸びる（GrowTextarea）ので、手で広げる必要がない。
+ * iOS は 16px 未満の入力欄に触ると画面を勝手に拡大するため、どれも 16px 以上にする。
+ */
 textarea {
-  min-height: 120px;
-  resize: vertical;
-  line-height: 1.6;
+  min-height: 140px;
+  resize: none;
+  line-height: 1.7;
 }
 
-/* 自分の理解を書く欄は 2〜3 行で足りる。最初から大きいと埋めなければならない気がしてくる。 */
+/* 自分の理解を書く欄は 3 行ぶんから。最初から大きいと埋めなければならない気がしてくる。 */
 textarea.short {
-  min-height: 76px;
+  min-height: 92px;
 }
 
 /* 英文はプロポーショナルだと綴りが追いにくいので等幅にする。 */
 textarea.sentence {
-  min-height: 64px;
+  min-height: 96px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 15px;
+  font-size: 16px;
   letter-spacing: 0;
 }
 

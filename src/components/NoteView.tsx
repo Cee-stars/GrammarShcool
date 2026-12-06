@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { isUnfinished, type GrammarNote, type Met } from '../lib/notes';
+import { GrowTextarea } from './GrowTextarea';
 
 function formatDate(time: number): string {
   return new Date(time).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' });
@@ -70,7 +71,7 @@ export function NoteView({ note, onBack, onEdit, onAddMet, onRemove }: Props) {
 
         {adding ? (
           <div className="met-form">
-            <textarea
+            <GrowTextarea
               className="sentence"
               value={text}
               onChange={(event) => setText(event.target.value)}

@@ -8,6 +8,7 @@ import {
   type GrammarNote,
   type Met,
 } from '../lib/notes';
+import { GrowTextarea } from './GrowTextarea';
 import { SimilarNotes } from './SimilarNotes';
 
 /** 候補を出し始める文の長さ。短すぎるうちは当てにならず、邪魔になるだけ。 */
@@ -94,7 +95,7 @@ export function NoteEditor({ draft, notes, onSave, onAttach, onCancel }: Props) 
 
         {note.met.map((met, index) => (
           <div key={index} className="met-form">
-            <textarea
+            <GrowTextarea
               className="sentence"
               value={met.text}
               onChange={(event) => changeMet(index, { text: event.target.value })}
@@ -150,7 +151,7 @@ export function NoteEditor({ draft, notes, onSave, onAttach, onCancel }: Props) 
 
       <div className="field">
         <label htmlFor="summary">一言で</label>
-        <textarea
+        <GrowTextarea
           id="summary"
           className="short"
           value={note.summary}
@@ -164,7 +165,7 @@ export function NoteEditor({ draft, notes, onSave, onAttach, onCancel }: Props) 
         <p className="hint">
           丸写しにすると、あとで読んでも何も起きません。間違っていてもいいので自分の理解を。
         </p>
-        <textarea
+        <GrowTextarea
           id="why"
           value={note.why}
           onChange={(event) => change({ why: event.target.value })}
