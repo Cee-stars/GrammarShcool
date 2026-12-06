@@ -4,11 +4,16 @@ import { NoteList } from './components/NoteList';
 import { NoteView } from './components/NoteView';
 import { addMet, newNote, type GrammarNote, type Met } from './lib/notes';
 import { useNotes } from './lib/useNotes';
+import { useSync } from './lib/useSync';
 import { reloadFresh, useUpdateCheck } from './lib/useUpdateCheck';
 
 export default function App() {
   const { notes, status, persisted, save, remove, importNotes } = useNotes();
   const stale = useUpdateCheck();
+
+  // 置き場と突き合わせて、端末をまたいで同じ状態にする。
+  // 読み込みが終わる前に押すと、空で上書きしかねないので ready を見る。
+  const sync = useSync({ notes, ready: status === 'ready', apply: importNotes });
   const [openId, setOpenId] = useState<string | null>(null);
   const [draft, setDraft] = useState<GrammarNote | null>(null);
 
@@ -100,6 +105,7 @@ export default function App() {
       importNotes={importNotes}
       onOpen={setOpenId}
       onNew={() => setDraft(newNote())}
+        sync={sync}
       />
     </>
   );

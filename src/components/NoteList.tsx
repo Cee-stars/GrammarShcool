@@ -3,6 +3,8 @@ import { backupName, buildBackup, download, parseBackup } from '../lib/backup';
 import { toMarkdown } from '../lib/markdown';
 import { byRecent, byStuck, isUnfinished, search, type GrammarNote } from '../lib/notes';
 import type { NotesApi } from '../lib/useNotes';
+import type { SyncApi } from '../lib/useSync';
+import { SyncPanel } from './SyncPanel';
 
 const ORDERS = {
   recent: { label: '新しい順', pick: (notes: GrammarNote[]) => byRecent(notes) },
@@ -18,9 +20,10 @@ type Order = keyof typeof ORDERS;
 interface Props extends Pick<NotesApi, 'notes' | 'status' | 'persisted' | 'importNotes'> {
   onOpen: (id: string) => void;
   onNew: () => void;
+  sync: SyncApi;
 }
 
-export function NoteList({ notes, status, persisted, importNotes, onOpen, onNew }: Props) {
+export function NoteList({ notes, status, persisted, importNotes, onOpen, onNew, sync }: Props) {
   const [order, setOrder] = useState<Order>('recent');
   const [query, setQuery] = useState('');
   const [message, setMessage] = useState('');
@@ -175,6 +178,8 @@ export function NoteList({ notes, status, persisted, importNotes, onOpen, onNew 
         />
         {message !== '' && <p className="hint">{message}</p>}
       </section>
+
+      <SyncPanel {...sync} />
     </>
   );
 }

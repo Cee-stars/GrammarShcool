@@ -490,6 +490,58 @@ th {
   white-space: nowrap;
 }
 
+.sync {
+  margin-top: 40px;
+  padding-top: 24px;
+  border-top: 1px solid var(--border);
+}
+
+.sync-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sync-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+}
+
+.sync-badge {
+  border-radius: var(--pill);
+  padding: 2px 10px;
+  font-size: 12px;
+  font-weight: 400;
+  background: var(--fill);
+  color: var(--muted);
+}
+
+.sync-badge.sync-ok {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.sync-badge.sync-error {
+  color: var(--danger);
+}
+
+.sync .field {
+  margin: 20px 0 0;
+}
+
+.sync .field label {
+  font-size: 15px;
+}
+
+.sync code {
+  font-size: 13px;
+  word-break: break-all;
+}
+
 .bold-field {
   display: flex;
   flex-direction: column;
