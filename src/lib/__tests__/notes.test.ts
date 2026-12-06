@@ -81,11 +81,11 @@ describe('isUnfinished', () => {
 
 describe('normalizeTags', () => {
   it('記号と重複を落とす', () => {
-    expect(normalizeTags('#時制 have+過去分詞, 時制、完了')).toEqual([
-      '時制',
-      'have+過去分詞',
-      '完了',
-    ]);
+    expect(normalizeTags('#時制, have+過去分詞、時制')).toEqual(['時制', 'have+過去分詞']);
+  });
+
+  it('空白では切らない。見出しをそのまま貼っても 1 語ずつに割れない', () => {
+    expect(normalizeTags('too ~ to V, enough to V')).toEqual(['too ~ to V', 'enough to V']);
   });
 });
 

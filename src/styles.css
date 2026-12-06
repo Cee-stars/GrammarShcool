@@ -490,6 +490,28 @@ th {
   white-space: nowrap;
 }
 
+.bold-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.bold-field > textarea {
+  width: 100%;
+}
+
+.bold-button {
+  padding: 4px 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.bold-button strong {
+  font-size: 14px;
+  color: var(--text);
+}
+
 /* 古い版を掴んだままだと、直した不具合がいつまでも残る。気づいたら知らせる。 */
 .update-banner {
   position: sticky;

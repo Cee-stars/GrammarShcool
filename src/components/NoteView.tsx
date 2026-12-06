@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { isUnfinished, type GrammarNote, type Met } from '../lib/notes';
 import { GrowTextarea } from './GrowTextarea';
+import { MarkedText } from './MarkedText';
 
 function formatDate(time: number): string {
   return new Date(time).toLocaleDateString(undefined, { month: 'numeric', day: 'numeric' });
@@ -61,7 +62,9 @@ export function NoteView({ note, onBack, onEdit, onAddMet, onRemove }: Props) {
         {note.met.length === 0 && <p className="hint">まだありません。</p>}
         {note.met.map((met) => (
           <blockquote key={`${met.addedAt}-${met.text}`}>
-            <p>{met.text}</p>
+            <p>
+              <MarkedText text={met.text} />
+            </p>
             <footer>
               {met.from !== '' && <span>{met.from}</span>}
               <span className="muted">{formatDate(met.addedAt)}</span>
@@ -103,14 +106,18 @@ export function NoteView({ note, onBack, onEdit, onAddMet, onRemove }: Props) {
       {note.summary !== '' && (
         <section>
           <h2>一言で</h2>
-          <p className="body">{note.summary}</p>
+          <p className="body">
+            <MarkedText text={note.summary} />
+          </p>
         </section>
       )}
 
       {note.why !== '' && (
         <section>
           <h2>なぜそうなるか</h2>
-          <p className="body">{note.why}</p>
+          <p className="body">
+            <MarkedText text={note.why} />
+          </p>
         </section>
       )}
 
@@ -127,8 +134,12 @@ export function NoteView({ note, onBack, onEdit, onAddMet, onRemove }: Props) {
             <tbody>
               {note.contrasts.map((row, index) => (
                 <tr key={index}>
-                  <td>{row.form}</td>
-                  <td>{row.means}</td>
+                  <td>
+                    <MarkedText text={row.form} />
+                  </td>
+                  <td>
+                    <MarkedText text={row.means} />
+                  </td>
                 </tr>
               ))}
             </tbody>

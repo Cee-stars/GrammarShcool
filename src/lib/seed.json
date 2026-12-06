@@ -36,12 +36,8 @@
       "why": "・名詞の前：enough money のenoughは、some money やmuch moneyと同じで「どれくらいの量か」を表します。量を表す語は名詞の前に置くのがルールです。\n・形容詞の後ろ：strong enough は「強い、十分に」と後ろから程度を足す形です。very strong とは逆の位置になる、例外的な語だと覚えてください。",
       "contrasts": [],
       "tags": [
-        "too",
-        "~",
-        "to",
-        "V",
-        "•",
-        "enough"
+        "too ~ to V",
+        "enough to V"
       ],
       "createdAt": 1796434327406,
       "updatedAt": 1796435973186
@@ -115,10 +111,7 @@
       "why": "to不定詞には過去形がありません(× to was)。そこで「前のこと」を表したいときは**完了形(have+過去分詞)**の力を借ります。",
       "contrasts": [],
       "tags": [
-        "完了不定詞(to",
-        "have",
-        "+",
-        "過去分詞)"
+        "完了不定詞"
       ],
       "createdAt": 1796094496797,
       "updatedAt": 1796269639722
@@ -156,9 +149,7 @@
       "why": "動作をするのは自分ではなく他の人(モノ)だから。",
       "contrasts": [],
       "tags": [
-        "have",
-        "とlet",
-        "の原型不定詞"
+        "have とlet の原型不定詞"
       ],
       "createdAt": 1796181534612,
       "updatedAt": 1796268080894

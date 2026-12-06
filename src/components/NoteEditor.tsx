@@ -8,7 +8,7 @@ import {
   type GrammarNote,
   type Met,
 } from '../lib/notes';
-import { GrowTextarea } from './GrowTextarea';
+import { BoldField } from './BoldField';
 import { SimilarNotes } from './SimilarNotes';
 
 /** 候補を出し始める文の長さ。短すぎるうちは当てにならず、邪魔になるだけ。 */
@@ -95,10 +95,10 @@ export function NoteEditor({ draft, notes, onSave, onAttach, onCancel }: Props) 
 
         {note.met.map((met, index) => (
           <div key={index} className="met-form">
-            <GrowTextarea
+            <BoldField
               className="sentence"
               value={met.text}
-              onChange={(event) => changeMet(index, { text: event.target.value })}
+              onChange={(text) => changeMet(index, { text })}
               placeholder="I've lost my keys."
             />
             <div className="row">
@@ -138,24 +138,24 @@ export function NoteEditor({ draft, notes, onSave, onAttach, onCancel }: Props) 
       <div className="field">
         <label htmlFor="tags">タグ</label>
         <p className="hint">
-          空白か読点で区切る。日本語と英語の形を両方入れておくと、どちらで思い出しても当たります。
+          読点かカンマで区切る。日本語と英語の形を両方入れておくと、どちらで思い出しても当たります。
         </p>
         <input
           id="tags"
           type="text"
           value={tagText}
           onChange={(event) => setTagText(event.target.value)}
-          placeholder="時制 have+過去分詞"
+          placeholder="時制、have+過去分詞"
         />
       </div>
 
       <div className="field">
         <label htmlFor="summary">一言で</label>
-        <GrowTextarea
+        <BoldField
           id="summary"
           className="short"
           value={note.summary}
-          onChange={(event) => change({ summary: event.target.value })}
+          onChange={(summary) => change({ summary })}
           placeholder="過去に起きたことを、今どうなっているかを言うために使う。"
         />
       </div>
@@ -165,10 +165,10 @@ export function NoteEditor({ draft, notes, onSave, onAttach, onCancel }: Props) 
         <p className="hint">
           丸写しにすると、あとで読んでも何も起きません。間違っていてもいいので自分の理解を。
         </p>
-        <GrowTextarea
+        <BoldField
           id="why"
           value={note.why}
-          onChange={(event) => change({ why: event.target.value })}
+          onChange={(why) => change({ why })}
           placeholder="have は本来「持っている」。「鍵をなくした状態を今持っている」が直訳。"
         />
       </div>

@@ -1,4 +1,5 @@
-import { useLayoutEffect, useRef, type TextareaHTMLAttributes } from 'react';
+import { forwardRef, useImperativeHandle, useLayoutEffect, useRef } from 'react';
+import type { TextareaHTMLAttributes } from 'react';
 
 type Props = TextareaHTMLAttributes<HTMLTextAreaElement> & { value: string };
 
@@ -8,11 +9,15 @@ type Props = TextareaHTMLAttributes<HTMLTextAreaElement> & { value: string };
  * 書いている途中で下が隠れると、読み返しながら直せない。
  * とくに携帯では枠を広げる手段が無いので、勝手に伸びるほうがよい。
  */
-export function GrowTextarea({ value, ...rest }: Props) {
-  const ref = useRef<HTMLTextAreaElement>(null);
+export const GrowTextarea = forwardRef<HTMLTextAreaElement, Props>(function GrowTextarea(
+  { value, ...rest },
+  forwarded,
+) {
+  const inner = useRef<HTMLTextAreaElement>(null);
+  useImperativeHandle(forwarded, () => inner.current as HTMLTextAreaElement, []);
 
   useLayoutEffect(() => {
-    const area = ref.current;
+    const area = inner.current;
     if (!area) return;
     // 一度 auto に戻さないと、消したときに縮まない。
     area.style.height = 'auto';
@@ -21,5 +26,5 @@ export function GrowTextarea({ value, ...rest }: Props) {
     area.style.height = `${area.scrollHeight + border}px`;
   }, [value]);
 
-  return <textarea ref={ref} value={value} {...rest} />;
-}
+  return <textarea ref={inner} value={value} {...rest} />;
+});

@@ -81,16 +81,22 @@ export function tidy(note: GrammarNote, now = Date.now()): GrammarNote {
     contrasts: note.contrasts
       .map((row) => ({ form: row.form.trim(), means: row.means.trim() }))
       .filter((row) => row.form !== '' || row.means !== ''),
-    tags: normalizeTags(note.tags.join(' ')),
+    // 区切りは読点とカンマなので、繋ぎ直すときも空白ではなくカンマで繋ぐ。
+    tags: normalizeTags(note.tags.join(',')),
     updatedAt: now,
   };
 }
 
-/** `#時制 have+過去分詞, 完了` のような入力を、記号と重複を落としたタグの並びにする。 */
+/**
+ * `#時制, have+過去分詞、完了` のような入力を、記号と重複を落としたタグの並びにする。
+ *
+ * 区切るのは読点とカンマと改行だけ。空白では切らない。
+ * 空白でも切っていたため、見出しをそのまま貼ると 1 語ずつのタグに割れていた。
+ */
 export function normalizeTags(input: string): string[] {
   const tags = input
-    .split(/[\s,、]+/)
-    .map((tag) => tag.replace(/^#+/, '').trim())
+    .split(/[,、\n]+/)
+    .map((tag) => tag.replace(/^[#＃]+/, '').trim())
     .filter((tag) => tag !== '');
   return [...new Set(tags)];
 }
