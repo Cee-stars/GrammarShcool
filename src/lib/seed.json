@@ -1,0 +1,186 @@
+{
+  "app": "grammarshcool",
+  "version": 1,
+  "exportedAt": 1796522231058,
+  "notes": [
+    {
+      "id": "cf5df1ad-6047-4d74-9695-074e15081133",
+      "title": "独立不定詞",
+      "met": [
+        {
+          "text": "文頭に置き、コンマで区切って文全体にかかる決まった表現です。主語や動詞とは文法的に繋がっていません。\n\n【よく使う表現】\n• to be honest 正直に言うと \nTo be honest, I’m tired.\n• to tell the truth 実を言うと\nTo tell the truth, I forgot.\n• to be frank(with you) 率直に言うと\nTo be frank, it’s not good.\n• to begin with まず第一に\nTo begin with, it’s too expensive.\n• to make matters worse さらに悪いことに\nTo make matters worse, it started to rain.\n• to be sure 確かに\nTo begin sure, he’s smart, but he’s shy.\n• so to speak いわば\nHe is, so to speak, a walking dictionary.\n• needles to say 言うまでもなくなく\nNeedles to say, health is important.\n• strange to say 奇妙なことに\nStrange to say, nobody noticed.\n• to say nothing of N 〜は言うまでもなく\nHe can speak French, to say nothing of English.",
+          "from": "",
+          "addedAt": 1796521231019
+        }
+      ],
+      "summary": "",
+      "why": "",
+      "contrasts": [],
+      "tags": [
+        "独立不定詞"
+      ],
+      "createdAt": 1796521231018,
+      "updatedAt": 1796522121392
+    },
+    {
+      "id": "47edbe75-a83c-4663-9df9-5cf009df522b",
+      "title": "too ~ to V // ~ enough to V",
+      "met": [
+        {
+          "text": "① too+形容詞+to V\n・I’m too tired to run.(疲れすぎて走れない)\n・It’s too hot to sleep.(暑すぎて寝れない)\n\n誰にとってかを言いたい時はfor+人\n・This book is too difficult for me to read.(私には難しすぎて読めない)\n\n➁ 形容詞+enough+to V\n・He is strong enough to lift it.(彼はそれを持ち上げられるほど強い)\n・I’m old enough to drive.(運転できる年齢だ)\n\n⚠️enoughの位置\n・形容詞の後ろ：strong enough \n・名詞の前：enough money\n\n例：I don’t have enough money to buy it.(それを買えるだけのお金がない)\n\n⚠️注意⚠️：目的語は重ねない\n主語とto Vの目的語が同じなら、後ろにはitは付けません。\n・✖️This box is too heavy to carry it.\n・⭕️This box is too heavy to carry.\n(この箱は重すぎて運べない)",
+          "from": "",
+          "addedAt": 1796434327407
+        }
+      ],
+      "summary": "enough は「量」なら名詞の前、「程度」なら形容詞の後ろに置く。",
+      "why": "・名詞の前：enough money のenoughは、some money やmuch moneyと同じで「どれくらいの量か」を表します。量を表す語は名詞の前に置くのがルールです。\n・形容詞の後ろ：strong enough は「強い、十分に」と後ろから程度を足す形です。very strong とは逆の位置になる、例外的な語だと覚えてください。",
+      "contrasts": [],
+      "tags": [
+        "too",
+        "~",
+        "to",
+        "V",
+        "•",
+        "enough"
+      ],
+      "createdAt": 1796434327406,
+      "updatedAt": 1796435973186
+    },
+    {
+      "id": "2a250199-67b3-49ef-89e5-d2eb9080e789",
+      "title": "疑問詞+不定詞",
+      "met": [
+        {
+          "text": "疑問詞+S+should+V = 疑問詞+ to V\n\n主な形：\nwhat to do：何を〜すればいいか\n・I don’t know what to say.(何て言えばいいかわからない)\nhow to do：どう〜すればいいか・〜の仕方\n・Tell me how to use this.(これの使い方教えて)\nwhere to do：どこで(どこへ)〜すればいいか\n・I can’t decide where to go.(どこに行くか決められない)\nwhen to do：いつ〜すればいいか\n・I don’t know when to start.(いつ始めればいいかわからない)\nwhich to do：どっちを〜すればいいか\n・I can’t decide which to buy.(どっちを買うか決めれらない)\n\n疑問詞+名詞+to Vの形もあります。\n・I don’t know which shoes to buy.(どの靴を買えばいいかわからない)\n・Tell me what time to come.(何時に来ればいいか教えて)\n\n⚠️注意⚠️\nwhy to Vは使いません。\n「なぜ〜すべきか」は、why I should V のように使います。",
+          "from": "上級レベル",
+          "addedAt": 1796432830461
+        }
+      ],
+      "summary": "what I should do を what to do に縮めた形なので、know・tell・decideなどの後ろにそのまま置ける。",
+      "why": "「何を・どう〜すればいいか」を一言で言うため",
+      "contrasts": [],
+      "tags": [
+        "疑問詞"
+      ],
+      "createdAt": 1796432815706,
+      "updatedAt": 1796434003336
+    },
+    {
+      "id": "9cfc0c0d-24d0-4f29-8752-7b7b38061553",
+      "title": "help と慣用表現",
+      "met": [
+        {
+          "text": "help+O+(to)原形\n「Oが〜するのを手伝う」。toがあってもなくてもOKです。\n\n【原形が続く慣用表現】\nhad better V：〜したほうがいい(強め)\nI had better leave now.(今出たほうがいい)目上の人にはshould。\n否定：had better not. (そうしないとまずいことになる警告寄り)\n\nwould rather V：むしろ〜したい\nI would rather stay home.(むしろ家にいたい)\n\ncannot but V：〜せざるを得ない\nI cannot but laugh.(笑わずにはいられない)\n\ndo nothing but V：〜してばかりいる\nHe does nothing but complain.(彼は文句ばかり言っている)\n\nAll you have to do is (to) V：〜しさえすればいい\nAll you have to do is press the button.(このボタンを押しさえすればいい)",
+          "from": "",
+          "addedAt": 1796355295995
+        }
+      ],
+      "summary": "",
+      "why": "",
+      "contrasts": [],
+      "tags": [],
+      "createdAt": 1796355295994,
+      "updatedAt": 1796356163748
+    },
+    {
+      "id": "55bbec7f-92ff-42d1-a1ac-4f42e6ad57e4",
+      "title": "受動態でtoが復活する形",
+      "met": [
+        {
+          "text": "They made me wait → I was made to wait.\n\n【使える動詞は makeと知覚動詞】\nI was made to clean the room.\n私は部屋を掃除させられた。\nHe was seen to enter the room.\n彼は部屋に入るのを見られた。\nShe was heard to say so.\n彼女はそう聞かされた。\n\n【使えない動詞はletとhave】\nletの時は、be allowed to にする。\n× I was let to go.\n◯ I was allowed to go.",
+          "from": "",
+          "addedAt": 1796353459291
+        }
+      ],
+      "summary": "使役動詞と知覚動詞を受動態にすると、原形の前にtoが付きます。",
+      "why": "受動態にすると、Oが主語の位置に移りなす。そのため、過去分詞のすぐ後ろに動詞が来てしまいます。",
+      "contrasts": [],
+      "tags": [
+        "受動態"
+      ],
+      "createdAt": 1796353318422,
+      "updatedAt": 1796354465780
+    },
+    {
+      "id": "38e699ce-e9a0-4333-8a59-d954645fb8d0",
+      "title": "完了不定詞(to have + 過去分詞)",
+      "met": [
+        {
+          "text": "主な動詞は be said (と言われている) • seem(したようだ) • appear \n\n形：to have + 過去分詞\n\n【例文】\n・She seems to have been busy. \n彼女は忙しかったようだ。\n・He is said to have lived in Gunma.\n彼は群馬に住んでいたと言われている。\n\n*”seem“を使う時主語を”I“にした場合は、意味は「うっかり〜してしまったみたい」となる。\n\n【元の形とto have + 過去分詞】\n元の形(今)：He is said to be rich. 彼はお金持ちだと言われている。\nTo have 過去分詞 (昔)：He is said to have been rich. 彼はお金持ちだったと言われてる。",
+          "from": "上級レベル文法書",
+          "addedAt": 1796094496798
+        }
+      ],
+      "summary": "「述語動詞より前のこと」を表す不定詞です。形はto have+過去分詞です。",
+      "why": "to不定詞には過去形がありません(× to was)。そこで「前のこと」を表したいときは**完了形(have+過去分詞)**の力を借ります。",
+      "contrasts": [],
+      "tags": [
+        "完了不定詞(to",
+        "have",
+        "+",
+        "過去分詞)"
+      ],
+      "createdAt": 1796094496797,
+      "updatedAt": 1796269639722
+    },
+    {
+      "id": "848379fa-8025-4f8f-b817-e71e20abf432",
+      "title": "知覚動詞",
+      "met": [
+        {
+          "text": "見る・聞く・感じるを表す動詞です。どれも“他動詞”です。\n\nsee：見える・見る\nwatch：(じっと)見る\nhear：聞こえる\nfeel：感じる\nnotice：気づく\n\n【３つの形】\n⓵ 知覚動詞+O+原形→最初から最後まで\n・I saw him cross the street.\n(彼が道を渡り切るのを見た)\n\n⓶ 知覚動詞+O+~ing→途中の一部分\n・I saw him crossing the street.\n(彼が道を渡っているところを見た)\n\n⓷ 知覚動詞+O+過去分詞→〜されるのを\n・I heard my name called.\n(自分の名前を呼ばれるのを聞いた)\n\n【見分け方】\n・動作を全部見たなら→原形\n・動作の途中を見た・聞いた→~ing\n・Oがされる→過去分詞\n＊Oがされる＝使役動詞の考え方と同じ。\n\n・I saw him enter the room.\n(彼が部屋に入るのを見た)\n・I heard someone singing.\n(誰かが歌ってるのを聞いた)\n・I felt the ground shook.\n(地面の揺れを感じた)\n・I saw children playing in the park.\n(公園で子供達が遊んでるところを見た)\n・I heard my name called.\n(私の名前を呼ばれるのを聞いた)\n・I noticed her crying.\n(彼女が泣いてるのに気づいた)",
+          "from": "中学英文法",
+          "addedAt": 1796268214893
+        }
+      ],
+      "summary": "「Oが〜されるのを見る・聞く・感じる」というための動詞です。",
+      "why": "「自分が見た・聞いた」ことと「相手がしていたこと」を一文で伝えるため。\nHe crossed the street. I saw it. (２文)\n→ I saw him cross the street. (１文)",
+      "contrasts": [],
+      "tags": [
+        "知覚動詞"
+      ],
+      "createdAt": 1796268155919,
+      "updatedAt": 1796269360506
+    },
+    {
+      "id": "8015c50c-836d-44f5-bb6a-0ed011d5a77c",
+      "title": "原型不定詞 let と haveと get",
+      "met": [
+        {
+          "text": "原型不定詞は\nまずlet とhaveとgetで\nhave は(役割として)やらせる・やってもらう\nlet はやりたいことを許す\nget は説得してやってもらう\nですね。\n\n形：have+人+原形\n   have+モノ+過去分詞\n   let+人・モノ+原形\n   get+人+to原形\n   get+モノ+過去分詞\n\nカジュアル：have は get にできる。\n\n⚠️注意⚠️\nもし”have”の後ろに過去分詞が来たら、現在完了になる。\n\n【have 例文】\n・I had the hairdresser cut my hair.\n美容師に紙を切ってもらった。\n・I had my watch repaired.\n私は時計を修理してもらった。\n・I’ll have him call you back.\n彼に折り返し電話させます。\n\n【Let 例文】\n・Let me think.\nちょっと考えさせて。\n・My mom let me use her car.\n母は私に車を使わせてくれた。\n・Let me introduce myself.\n自己紹介させてください。\n・My boss let me go home early.\n上司は私を早く帰らせてくれた。\n\n【get 例文】\n・I got my dad to buy a new watch.\n私は父を説得して新しい時計を買ってもらった。\n・Finally, I got him to agree.\nついに彼に同意してもらえた。\n・I got her to help me.\n私は彼女に手伝ってもらった。",
+          "from": "上級レベル",
+          "addedAt": 1796181534613
+        }
+      ],
+      "summary": "let とhaveについて",
+      "why": "動作をするのは自分ではなく他の人(モノ)だから。",
+      "contrasts": [],
+      "tags": [
+        "have",
+        "とlet",
+        "の原型不定詞"
+      ],
+      "createdAt": 1796181534612,
+      "updatedAt": 1796268080894
+    },
+    {
+      "id": "24aa11d1-2ff0-4258-aa81-af39dcaaa488",
+      "title": "動名詞の慣用表現",
+      "met": [
+        {
+          "text": "主に使われるのは、look forward to ~ing (〜するのを楽しみにしている) • be used to ~ing (〜することに慣れている) • How about ~ing (〜するのはどう？) • feel like ~ing (〜したい気分) • It’s no use ~ing (〜しても無駄だ) • can’t help or stand ~ing (〜せずにはいられない)\n\n【例文】\n・I look forward to studying English.\n勉強するのを楽しみにしている。\n・It’s no use studying languages. They are like sports —- you have to practice.\n言語を勉強しても無駄だ。スポーツみたいだから練習しろ。\n・How about taking a break? \n休憩するのはどう？",
+          "from": "完了不定詞の次に学ぶべき章",
+          "addedAt": 1796095585025
+        }
+      ],
+      "summary": "うしろに必ず「~ing」がくる、決まった言い回しです。",
+      "why": "構文で学べばいい。",
+      "contrasts": [],
+      "tags": [
+        "動名詞の慣用表現"
+      ],
+      "createdAt": 1796095585022,
+      "updatedAt": 1796096106566
+    }
+  ]
+}

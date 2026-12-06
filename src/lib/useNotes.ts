@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { deleteNote, listNotes, requestPersistentStorage, saveNote } from './db';
-import { mergeNotes, type GrammarNote } from './notes';
+import { byRecent, mergeNotes, type GrammarNote } from './notes';
+import { hasSeeded, markSeeded, SEED_NOTES } from './seed';
 
 /** 保存が使えない環境（プライベートモードなど）では unavailable になる。読むことは続けられる。 */
 export type NotesStatus = 'loading' | 'ready' | 'unavailable';
@@ -27,7 +28,22 @@ export function useNotes(): NotesApi {
 
   useEffect(() => {
     listNotes()
-      .then((loaded) => {
+      .then(async (loaded) => {
+        // 初めて開いた端末は空なので、手元の文法書を入れてから見せる。
+        if (loaded.length === 0 && !hasSeeded()) {
+          try {
+            for (const note of SEED_NOTES) await saveNote(note);
+            markSeeded();
+            setNotes(byRecent(SEED_NOTES));
+            setStatus('ready');
+            return;
+          } catch {
+            // 書き込めなくても、読むだけはできるようにして進む。
+            setNotes(byRecent(SEED_NOTES));
+            setStatus('unavailable');
+            return;
+          }
+        }
         setNotes(loaded);
         setStatus('ready');
       })
@@ -50,13 +66,14 @@ export function useNotes(): NotesApi {
   }, []);
 
   const remove = useCallback(async (id: string) => {
+    // 保存と同じく、画面を先に更新する。消したのに一覧に残って見えると、
+    // 消せなかったのか待てばいいのか分からない。
+    setNotes((previous) => previous.filter((note) => note.id !== id));
     try {
       await deleteNote(id);
     } catch {
       setStatus('unavailable');
-      return;
     }
-    setNotes((previous) => previous.filter((note) => note.id !== id));
   }, []);
 
   const importNotes = useCallback(async (incoming: GrammarNote[]) => {
