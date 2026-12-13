@@ -4,6 +4,7 @@ import {
   byLearned,
   byStuck,
   canSave,
+  dedupeMet,
   isGrammarNote,
   isUnfinished,
   mergeNotes,
@@ -58,7 +59,11 @@ describe('addMet', () => {
 describe('並び替え', () => {
   it('byStuck は何度もぶつかっている順', () => {
     const once = note({ id: 'a', met: [met('x')], updatedAt: 9000 });
-    const thrice = note({ id: 'b', met: [met('x'), met('y'), met('z')], updatedAt: 1000 });
+    const thrice = note({
+      id: 'b',
+      met: [met('x'), met('y'), met('z')],
+      updatedAt: 1000,
+    });
 
     expect(byStuck([once, thrice]).map((entry) => entry.id)).toEqual(['b', 'a']);
   });
@@ -90,6 +95,18 @@ describe('normalizeTags', () => {
 });
 
 describe('tidy', () => {
+  it('同じ文が二つ並んだまま保存されない', () => {
+    const tidied = tidy(
+      note({
+        met: [
+          met('What I want is a new watch.', '関係代名詞', 1000),
+          met('What I want is a new watch.', '関係代名詞', 2000),
+        ],
+      }),
+    );
+    expect(tidied.met).toHaveLength(1);
+  });
+
   it('空欄を落として整える', () => {
     const tidied = tidy(
       note({
@@ -121,7 +138,12 @@ describe('search', () => {
       tags: ['時制', 'have+過去分詞'],
       met: [met('I have lost my keys.')],
     }),
-    note({ id: 'b', title: 'as は「同時」が芯', tags: ['接続詞'], why: '同時に起きている' }),
+    note({
+      id: 'b',
+      title: 'as は「同時」が芯',
+      tags: ['接続詞'],
+      why: '同時に起きている',
+    }),
   ];
 
   it('空の検索語では絞らない', () => {
@@ -144,9 +166,17 @@ describe('search', () => {
 
 describe('similarTo', () => {
   const notes = [
-    note({ id: 'perfect', title: '現在完了', met: [met('I have lost my keys.')] }),
+    note({
+      id: 'perfect',
+      title: '現在完了',
+      met: [met('I have lost my keys.')],
+    }),
     note({ id: 'as', title: 'as は同時', met: [met('I saw it as I left.')] }),
-    note({ id: 'if', title: '仮定法', met: [met('I would go if I had time.')] }),
+    note({
+      id: 'if',
+      title: '仮定法',
+      met: [met('I would go if I had time.')],
+    }),
   ];
 
   it('珍しい語を手がかりにする。どの項目にもある語（I）では決まらない', () => {
@@ -218,5 +248,41 @@ describe('mergeNotes', () => {
   it('知らない項目は足す', () => {
     const merged = mergeNotes([note({ id: 'a' })], [note({ id: 'b' })]);
     expect(merged.map((entry) => entry.id).sort()).toEqual(['a', 'b']);
+  });
+
+  it('書き直した文と、置き場に残っていた直す前の文を二つ並べない', () => {
+    // 同期の最中に書き直すと、押しに行く前の写しが戻ってくる。
+    // 文を鍵にしていた頃は、これが「別の文」に見えて増え続けていた。
+    const before = note({
+      id: 'same',
+      met: [met('That7s what I mean.', '関係代名詞', 5000)],
+    });
+    const after = note({
+      id: 'same',
+      met: [met("That's what I mean.", '関係代名詞', 5000)],
+      updatedAt: 9000,
+    });
+
+    const merged = mergeNotes([after], [before]);
+
+    expect(merged[0].met).toHaveLength(1);
+    expect(merged[0].met[0].text).toBe("That's what I mean.");
+  });
+});
+
+describe('dedupeMet', () => {
+  it('同じ時刻の記録は、文が変わっていても一つにする', () => {
+    const kept = dedupeMet([met('直した文', '教材', 1000), met('直す前の文', '教材', 1000)]);
+    expect(kept.map((entry) => entry.text)).toEqual(['直した文']);
+  });
+
+  it('時刻が違っても、同じ文なら一つにする', () => {
+    const kept = dedupeMet([met('I was bored.', '教材', 1000), met('i was bored. ', '教材', 2000)]);
+    expect(kept).toHaveLength(1);
+  });
+
+  it('別の文は残す', () => {
+    const kept = dedupeMet([met('一つ目', '教材', 1000), met('二つ目', '教材', 2000)]);
+    expect(kept).toHaveLength(2);
   });
 });

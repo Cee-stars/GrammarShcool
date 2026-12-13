@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { deleteNote, listNotes, requestPersistentStorage, saveNote } from './db';
-import { byRecent, mergeNotes, type GrammarNote } from './notes';
+import { byRecent, dedupeMet, mergeNotes, type GrammarNote } from './notes';
 import { hasSeeded, markSeeded, SEED_NOTES } from './seed';
 
 /** 保存が使えない環境（プライベートモードなど）では unavailable になる。読むことは続けられる。 */
@@ -15,6 +15,20 @@ export interface NotesApi {
   remove: (id: string) => Promise<void>;
   /** 書き出したファイルから取り込む。取り込んだあとの総数を返す。 */
   importNotes: (incoming: GrammarNote[]) => Promise<number>;
+}
+
+/**
+ * 読み込んだものを直す。二重になった出会った文を落とす。
+ *
+ * 突き合わせの規則が緩かった頃に、書き直すたび「直す前の文」が残って増えていた。
+ * 直った版を入れただけでは既に増えた分は消えないので、開いた時点で片付ける。
+ * `updatedAt` は動かさない。中身が減ったことは件数の違いで置き場にも伝わる。
+ */
+function repair(notes: GrammarNote[]): GrammarNote[] {
+  return notes.map((note) => {
+    const met = dedupeMet(note.met);
+    return met.length === note.met.length ? note : { ...note, met };
+  });
 }
 
 export function useNotes(): NotesApi {
@@ -44,8 +58,18 @@ export function useNotes(): NotesApi {
             return;
           }
         }
-        setNotes(loaded);
+        const fixed = repair(loaded);
+        setNotes(byRecent(fixed));
         setStatus('ready');
+
+        // 直した分だけ静かに書き戻す。失敗しても画面は直ったままでよい。
+        for (const note of fixed.filter((note, at) => note !== loaded[at])) {
+          try {
+            await saveNote(note);
+          } catch {
+            break;
+          }
+        }
       })
       .catch(() => setStatus('unavailable'));
     // 保存を消されないよう、開いた時点で頼んでおく。

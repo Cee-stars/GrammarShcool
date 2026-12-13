@@ -75,9 +75,13 @@ export function tidy(note: GrammarNote, now = Date.now()): GrammarNote {
     title: note.title.trim(),
     summary: note.summary.trim(),
     why: note.why.trim(),
-    met: note.met
-      .map((met) => ({ ...met, text: met.text.trim(), from: met.from.trim() }))
-      .filter((met) => met.text !== ''),
+    met: dedupeMet(
+      note.met.map((met) => ({
+        ...met,
+        text: met.text.trim(),
+        from: met.from.trim(),
+      })),
+    ),
     contrasts: note.contrasts
       .map((row) => ({ form: row.form.trim(), means: row.means.trim() }))
       .filter((row) => row.form !== '' || row.means !== ''),
@@ -117,6 +121,30 @@ export function addMet(note: GrammarNote, met: Met): GrammarNote {
     met: [{ ...met, text, from: met.from.trim() }, ...note.met],
     updatedAt: met.addedAt,
   };
+}
+
+/**
+ * 同じ記録を二度持たない形にする。先に出てきたほうを残す。
+ *
+ * 同じ記録かどうかは、まず `addedAt` で見る。文そのものは書き直せてしまうので、
+ * 文を鍵にすると「直した文」と「直す前の文」が別物に見え、二つ並んでしまう。
+ * 足した時刻は書き直しても動かないので、同じ記録だと分かる。
+ * 時刻が違っても文が同じなら、読む側には同じものなので、やはり一つにする。
+ */
+export function dedupeMet(met: Met[]): Met[] {
+  const times = new Set<number>();
+  const texts = new Set<string>();
+  const kept: Met[] = [];
+
+  for (const one of met) {
+    const text = one.text.trim().toLowerCase();
+    if (text === '' || times.has(one.addedAt) || texts.has(text)) continue;
+    times.add(one.addedAt);
+    texts.add(text);
+    kept.push(one);
+  }
+
+  return kept;
 }
 
 /** 新しく書いた順。普段の並び。 */
@@ -183,7 +211,10 @@ export function similarTo(notes: GrammarNote[], text: string, limit = 3): Gramma
   const target = [...new Set(wordsOf(text))];
   if (target.length === 0) return [];
 
-  const docs = notes.map((note) => ({ note, words: new Set(wordsOf(haystack(note))) }));
+  const docs = notes.map((note) => ({
+    note,
+    words: new Set(wordsOf(haystack(note))),
+  }));
 
   // どの項目にも出てくる語（the, a, I …）は手がかりにならない。
   // 逆に 1 つ 2 つの項目にしか出てこない語（been, unless …）は強く効く。
@@ -243,19 +274,9 @@ function isContrast(value: unknown): value is Contrast {
   return typeof row.form === 'string' && typeof row.means === 'string';
 }
 
-/** 出会った記録を突き合わせる。同じ文は二重に数えない。 */
+/** 出会った記録を突き合わせる。先に渡したほうを正とする。 */
 function mergeMet(preferred: Met[], other: Met[]): Met[] {
-  const seen = new Set<string>();
-  const all: Met[] = [];
-
-  for (const met of [...preferred, ...other]) {
-    const key = met.text.trim().toLowerCase();
-    if (key === '' || seen.has(key)) continue;
-    seen.add(key);
-    all.push(met);
-  }
-
-  return all.sort((a, b) => b.addedAt - a.addedAt);
+  return dedupeMet([...preferred, ...other]).sort((a, b) => b.addedAt - a.addedAt);
 }
 
 /**
