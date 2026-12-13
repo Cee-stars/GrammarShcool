@@ -11,6 +11,14 @@ const CLIPS = 'clips';
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
+/** 他の画面が古い版を掴んでいて開けない。保存が壊れているわけではないので、分けて伝える。 */
+export class BlockedError extends Error {
+  constructor() {
+    super('IndexedDB is blocked');
+    this.name = 'BlockedError';
+  }
+}
+
 function openDb(): Promise<IDBDatabase> {
   if (dbPromise) return dbPromise;
 
@@ -33,10 +41,19 @@ function openDb(): Promise<IDBDatabase> {
         db.createObjectStore(CLIPS, { keyPath: 'key' });
       }
     };
-    request.onsuccess = () => resolve(request.result);
+    request.onsuccess = () => {
+      const db = request.result;
+      // 別のタブが新しい版で開こうとしたら、こちらの接続を閉じて通す。
+      // 閉じないと向こうは開けないまま、メモが無いように見えてしまう。
+      db.onversionchange = () => {
+        db.close();
+        dbPromise = null;
+      };
+      resolve(db);
+    };
     request.onerror = () => reject(request.error ?? new Error('failed to open IndexedDB'));
-    // プライベートモードなどで権限を聞かれたまま固まることがある。
-    request.onblocked = () => reject(new Error('IndexedDB is blocked'));
+    // 古い版を掴んだままの画面が他にあると、ここで止まる。
+    request.onblocked = () => reject(new BlockedError());
   });
 
   // 失敗を握ったままにせず、次回もう一度開けるようにする。

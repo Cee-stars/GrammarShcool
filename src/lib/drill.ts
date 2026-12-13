@@ -149,6 +149,8 @@ function parseItem(value: unknown): DrillItem | null {
   const b = text(row.b);
   // 読む文と、二択と、質問が無ければ問題として成り立たない。
   if (en === '' || q === '' || a === '' || b === '') return null;
+  // 二択が同じでは選びようがない。押しても必ず正解になり、練習にならない。
+  if (a === b) return null;
 
   const chunks = Array.isArray(row.chunks) ? row.chunks.map(text).filter((one) => one !== '') : [];
 

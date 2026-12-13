@@ -22,8 +22,14 @@ const RATES = [0.75, 0.85, 1] as const;
 const RATE_KEY = 'grammarshcool.rate';
 
 function savedRate(): number {
-  const stored = Number(localStorage.getItem(RATE_KEY));
-  return RATES.includes(stored as (typeof RATES)[number]) ? stored : 1;
+  try {
+    const stored = Number(localStorage.getItem(RATE_KEY));
+    return RATES.includes(stored as (typeof RATES)[number]) ? stored : 1;
+  } catch {
+    // localStorage に触れただけで落ちる端末がある（設定で切っている場合など）。
+    // ここで投げると画面ごと消えるので、既定の速さで続ける。
+    return 1;
+  }
 }
 
 interface Props {

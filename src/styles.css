@@ -791,3 +791,9 @@ th {
   min-width: 68px;
   font-variant-numeric: tabular-nums;
 }
+
+/* 貼り付ける JSON は長い。伸びるに任せると、取り込む釦が何画面も下へ行ってしまう。 */
+#drill-json {
+  max-height: 40vh;
+  overflow: auto;
+}

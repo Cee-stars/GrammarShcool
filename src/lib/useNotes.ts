@@ -1,10 +1,20 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { deleteNote, listNotes, requestPersistentStorage, saveNote } from './db';
+import {
+  BlockedError,
+  deleteDrill,
+  deleteNote,
+  listNotes,
+  requestPersistentStorage,
+  saveNote,
+} from './db';
 import { byRecent, dedupeMet, mergeNotes, type GrammarNote } from './notes';
 import { hasSeeded, markSeeded, SEED_NOTES } from './seed';
 
-/** 保存が使えない環境（プライベートモードなど）では unavailable になる。読むことは続けられる。 */
-export type NotesStatus = 'loading' | 'ready' | 'unavailable';
+/**
+ * 保存が使えない環境（プライベートモードなど）では unavailable になる。読むことは続けられる。
+ * blocked は「他の画面が古い版を掴んでいる」だけで、書いたものは無事。直し方が違うので分ける。
+ */
+export type NotesStatus = 'loading' | 'ready' | 'unavailable' | 'blocked';
 
 export interface NotesApi {
   notes: GrammarNote[];
@@ -71,7 +81,9 @@ export function useNotes(): NotesApi {
           }
         }
       })
-      .catch(() => setStatus('unavailable'));
+      .catch((error: unknown) =>
+        setStatus(error instanceof BlockedError ? 'blocked' : 'unavailable'),
+      );
     // 保存を消されないよう、開いた時点で頼んでおく。
     void requestPersistentStorage().then(setPersisted);
   }, []);
@@ -95,6 +107,8 @@ export function useNotes(): NotesApi {
     setNotes((previous) => previous.filter((note) => note.id !== id));
     try {
       await deleteNote(id);
+      // 項目を消したら、その項目の聞き取りも道連れにする。残しても出す道がない。
+      await deleteDrill(id);
     } catch {
       setStatus('unavailable');
     }

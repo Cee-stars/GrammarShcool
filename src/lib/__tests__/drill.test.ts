@@ -102,6 +102,14 @@ describe('parseDrill', () => {
     expect(parsed.ok && parsed.drill.items).toHaveLength(1);
   });
 
+  it('二択が同じ問題は落とす（押せば必ず正解になってしまう）', () => {
+    const parsed = parseDrill(
+      body({ items: [ITEM, { ...ITEM, en: 'B.', a: '同じ', b: '同じ' }] }),
+      note(),
+    );
+    expect(parsed.ok && parsed.drill.items).toHaveLength(1);
+  });
+
   it('JSON として読めなければ、そう言う', () => {
     expect(parseDrill('問題を作れませんでした', note()).ok).toBe(false);
   });

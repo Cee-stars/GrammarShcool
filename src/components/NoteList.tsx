@@ -53,6 +53,13 @@ export function NoteList({ notes, status, persisted, importNotes, onOpen, onNew,
         <p>学んだ文法を、出会った文ごと残しておく。</p>
       </div>
 
+      {status === 'blocked' && (
+        <p className="hint warn">
+          他の画面でこのアプリが開いたままなので、保存を読み込めません。書いたものは無事です。
+          ほかのタブ（またはホーム画面のアプリ）を閉じてから、開き直してください。
+        </p>
+      )}
+
       {status === 'unavailable' && (
         <p className="hint warn">
           このブラウザでは保存が使えません（プライベートモードなど）。
@@ -64,8 +71,8 @@ export function NoteList({ notes, status, persisted, importNotes, onOpen, onNew,
         <div className="empty">
           <p>まだ 1 件もありません。</p>
           <p className="hint">
-            詰まった文に出会ったときが書くときです。文を貼って、なぜそうなるかを自分の言葉で
-            1 行書けば、それが最初の項目になります。
+            詰まった文に出会ったときが書くときです。文を貼って、なぜそうなるかを自分の言葉で 1
+            行書けば、それが最初の項目になります。
           </p>
         </div>
       ) : (
@@ -146,9 +153,7 @@ export function NoteList({ notes, status, persisted, importNotes, onOpen, onNew,
             type="button"
             className="ghost"
             disabled={notes.length === 0}
-            onClick={() =>
-              save('md', toMarkdown(notes), 'text/markdown')
-            }
+            onClick={() => save('md', toMarkdown(notes), 'text/markdown')}
           >
             Markdown で書き出す
           </button>
