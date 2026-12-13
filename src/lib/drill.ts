@@ -251,7 +251,11 @@ export function carryOver(previous: Drill | null, next: Drill): Drill {
  * 文ごとに決めて、聞き直しても入れ替わらないようにする。
  */
 export function options(item: DrillItem): [string, string] {
-  let hash = 0;
-  for (const letter of item.en) hash = (hash * 31 + letter.charCodeAt(0)) % 997;
-  return hash % 2 === 0 ? [item.a, item.b] : [item.b, item.a];
+  // 似た文が並ぶので、混ざりの弱い計算だと正解が片側に寄る（実際に 10 問中 9 問が右に出た）。
+  let hash = 0x811c9dc5;
+  for (const letter of item.en) {
+    hash ^= letter.charCodeAt(0);
+    hash = Math.imul(hash, 0x01000193) >>> 0;
+  }
+  return ((hash >>> 7) & 1) === 0 ? [item.a, item.b] : [item.b, item.a];
 }

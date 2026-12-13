@@ -146,10 +146,25 @@ describe('options', () => {
     expect(options(item)).toEqual(options(item));
   });
 
-  it('文によって左右が入れ替わる（いつも同じ側を押せないように）', () => {
-    const made = ['A.', 'B.', 'C.', 'D.', 'E.', 'F.'].map(
-      (en) => options({ ...ITEM, en, type: 'target' } as DrillItem)[0],
-    );
-    expect(new Set(made).size).toBe(2);
+  it('似た文が並んでも、正解が片側に寄らない', () => {
+    // 1 セットぶんの、書き出しがよく似た文で見る。
+    const sentences = [
+      'What he said is not true.',
+      'What we need is a plan.',
+      'What my sister needs is more sleep.',
+      'What this town needs is a new library.',
+      "What I'm interested in is Japanese history.",
+      'What the kids are excited about is the school trip.',
+      'What my dad wants me to do is clean my room.',
+      'What the teacher wants us to do is read every day.',
+      'What does your brother want for his birthday?',
+      'What did the woman at the front desk tell you?',
+    ];
+    const left = sentences.filter(
+      (en) => options({ ...ITEM, en, type: 'target' } as DrillItem)[0] === ITEM.a,
+    ).length;
+
+    expect(left).toBeGreaterThanOrEqual(3);
+    expect(left).toBeLessThanOrEqual(7);
   });
 });
