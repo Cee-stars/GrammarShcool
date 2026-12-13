@@ -604,3 +604,180 @@ th {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/*
+ * 聞き取り（項目ごとの 2 択）。
+ * 画面に出ているものを減らすほど音に集中できるので、要素は縦一列、一度に一つだけ見せる。
+ */
+.drill {
+  display: grid;
+  gap: 14px;
+  margin-top: 18px;
+}
+
+.drill > button {
+  width: 100%;
+}
+
+.drill-sign {
+  margin: 0;
+  padding: 14px 16px;
+  background: var(--accent-soft);
+  border-radius: var(--radius-control);
+  line-height: 1.6;
+}
+
+.drill-sign .muted {
+  display: block;
+  font-size: 12px;
+  margin-bottom: 4px;
+}
+
+.drill-sounds {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.drill-sounds li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: baseline;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+}
+
+.drill-sounds .ipa {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: var(--muted);
+}
+
+.drill-sounds .kana {
+  font-weight: 500;
+}
+
+.drill-count {
+  margin: 0;
+  font-size: 13px;
+}
+
+/* 聞くための釦は迷わない大きさにする。何度も押すので。 */
+.drill-play {
+  padding: 18px;
+  font-size: 17px;
+}
+
+.drill-q {
+  margin: 4px 0 0;
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.drill-choices {
+  display: grid;
+  gap: 10px;
+}
+
+/* 選択肢は指で押す物なので、文字の大きさではなく当たりの広さで決める。 */
+.drill-choices .choice {
+  width: 100%;
+  padding: 18px 16px;
+  font-size: 17px;
+  text-align: left;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-control);
+  color: var(--text);
+}
+
+.drill-choices .choice:disabled {
+  opacity: 1;
+}
+
+.drill-choices .choice.right {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  font-weight: 600;
+}
+
+.drill-choices .choice.wrong {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.drill-answer {
+  display: grid;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.drill-answer .verdict {
+  margin: 0;
+  font-weight: 600;
+}
+
+.drill-answer .verdict.right {
+  color: var(--accent);
+}
+
+.drill-answer .verdict.wrong {
+  color: var(--danger);
+}
+
+/* 区切りごとに間を空ける。どこで切って聞けばよかったかを、目で見て分かるように。 */
+.drill-en {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 16px;
+  line-height: 1.9;
+}
+
+.drill-en span + span {
+  margin-left: 10px;
+}
+
+.drill-en .key {
+  background: var(--accent-soft);
+  border-radius: 6px;
+  padding: 2px 6px;
+  font-weight: 600;
+}
+
+.drill-ja {
+  margin: 0;
+  color: var(--muted);
+}
+
+.drill-score {
+  margin: 0;
+  font-size: 19px;
+}
+
+.drill-score b {
+  font-size: 30px;
+}
+
+.drill-prompt summary {
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.drill-prompt pre {
+  margin: 10px 0 0;
+  padding: 12px;
+  background: var(--fill);
+  border-radius: var(--radius-control);
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 12px;
+  line-height: 1.6;
+  max-height: 320px;
+  overflow: auto;
+}

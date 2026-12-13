@@ -11,3 +11,7 @@ id = "423fd4b624e94f818aff4d8c2df29c1f"
 # 自分のサイトからだけに絞る。空にすれば、どのサイトからでも読み書きできる
 # （鍵を知っていれば、という条件は変わらない）。
 ALLOWED_ORIGIN = "https://cee-stars.github.io"
+
+# 読み上げの声（Workers AI）。瞬間英作文のアプリと同じ型番を使う。
+[ai]
+binding = "AI"

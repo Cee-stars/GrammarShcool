@@ -157,3 +157,67 @@ describe('同期の置き場', () => {
     expect(response.status).toBe(405);
   });
 });
+
+/** Workers AI の代わり。どの型番で呼ばれたかを覚える。 */
+function fakeAI(behaviour) {
+  const calls = [];
+  return {
+    calls,
+    async run(model, input) {
+      calls.push(model);
+      const act = behaviour[model];
+      if (!act) throw new Error('no such model');
+      if (act === 'throw') throw new Error('壊れています');
+      if (act === 'empty') return new Response(new Uint8Array(4));
+      return new Response(new Uint8Array(1024), { headers: { 'content-type': 'audio/mpeg' } });
+    },
+  };
+}
+
+const speak = (key, text) =>
+  new Request('https://sync.example/', {
+    method: 'POST',
+    headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ text }),
+  });
+
+describe('読み上げ', () => {
+  it('鍵が無ければ断る（URL を知っただけでは使わせない）', async () => {
+    const response = await worker.fetch(speak('', 'Hello.'), env({ AI: fakeAI({}) }));
+    expect(response.status).toBe(401);
+  });
+
+  it('音を返す', async () => {
+    const ai = fakeAI({ '@cf/deepgram/aura-2-en': 'ok' });
+    const response = await worker.fetch(speak(KEY, 'What I want is a new watch.'), env({ AI: ai }));
+
+    expect(response.status).toBe(200);
+    expect(response.headers.get('content-type')).toBe('audio/mpeg');
+    expect(response.headers.get('x-tts-model')).toBe('@cf/deepgram/aura-2-en');
+  });
+
+  it('型番が落ちても次を試す（一つ消えただけで無音にしない）', async () => {
+    const ai = fakeAI({ '@cf/deepgram/aura-2-en': 'throw', '@cf/deepgram/aura-1': 'ok' });
+    const response = await worker.fetch(speak(KEY, 'He is bored.'), env({ AI: ai }));
+
+    expect(response.status).toBe(200);
+    expect(ai.calls).toContain('@cf/deepgram/aura-1');
+  });
+
+  it('どれも駄目なら理由を返す', async () => {
+    const response = await worker.fetch(speak(KEY, 'He is bored.'), env({ AI: fakeAI({}) }));
+    expect(response.status).toBe(502);
+    expect((await response.json()).error).toMatch(/tts failed/);
+  });
+
+  it('読む文が無ければ断る', async () => {
+    const response = await worker.fetch(speak(KEY, '   '), env({ AI: fakeAI({}) }));
+    expect(response.status).toBe(400);
+  });
+
+  it('AI が繋がっていなければ、その理由を返す', async () => {
+    const response = await worker.fetch(speak(KEY, 'Hello.'), env());
+    expect(response.status).toBe(500);
+    expect((await response.json()).error).toBe('ai not bound');
+  });
+});

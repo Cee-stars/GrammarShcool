@@ -67,14 +67,14 @@ export default function App() {
     return (
       <>
         {banner}
-      <NoteEditor
-        key={draft.id}
-        draft={draft}
-        notes={notes}
-        onSave={saveDraft}
-        onAttach={attach}
-        onCancel={() => setDraft(null)}
-      />
+        <NoteEditor
+          key={draft.id}
+          draft={draft}
+          notes={notes}
+          onSave={saveDraft}
+          onAttach={attach}
+          onCancel={() => setDraft(null)}
+        />
       </>
     );
   }
@@ -83,14 +83,15 @@ export default function App() {
     return (
       <>
         {banner}
-      <NoteView
-        key={open.id}
-        note={open}
-        onBack={() => setOpenId(null)}
-        onEdit={() => setDraft(open)}
-        onAddMet={addMetToOpen}
-        onRemove={removeOpen}
-      />
+        <NoteView
+          key={open.id}
+          note={open}
+          voice={sync.settings}
+          onBack={() => setOpenId(null)}
+          onEdit={() => setDraft(open)}
+          onAddMet={addMetToOpen}
+          onRemove={removeOpen}
+        />
       </>
     );
   }
@@ -99,12 +100,12 @@ export default function App() {
     <>
       {banner}
       <NoteList
-      notes={notes}
-      status={status}
-      persisted={persisted}
-      importNotes={importNotes}
-      onOpen={setOpenId}
-      onNew={() => setDraft(newNote())}
+        notes={notes}
+        status={status}
+        persisted={persisted}
+        importNotes={importNotes}
+        onOpen={setOpenId}
+        onNew={() => setDraft(newNote())}
         sync={sync}
       />
     </>

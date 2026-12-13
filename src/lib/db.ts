@@ -1,8 +1,13 @@
+import type { Drill } from './drill';
 import { byRecent, type GrammarNote } from './notes';
 
 const DB_NAME = 'grammarshcool';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 const NOTES = 'notes';
+/** 聞き取りの問題。項目 1 件につき 1 組なので、項目の id をそのまま鍵にする。 */
+const DRILLS = 'drills';
+/** 作った音。同じ文を二度作らせないための置き場。無料枠を使い切らないため。 */
+const CLIPS = 'clips';
 
 let dbPromise: Promise<IDBDatabase> | null = null;
 
@@ -21,6 +26,12 @@ function openDb(): Promise<IDBDatabase> {
       if (!db.objectStoreNames.contains(NOTES)) {
         db.createObjectStore(NOTES, { keyPath: 'id' });
       }
+      if (!db.objectStoreNames.contains(DRILLS)) {
+        db.createObjectStore(DRILLS, { keyPath: 'noteId' });
+      }
+      if (!db.objectStoreNames.contains(CLIPS)) {
+        db.createObjectStore(CLIPS, { keyPath: 'key' });
+      }
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error ?? new Error('failed to open IndexedDB'));
@@ -38,13 +49,14 @@ function openDb(): Promise<IDBDatabase> {
 }
 
 async function withStore<T>(
+  name: string,
   mode: IDBTransactionMode,
   run: (store: IDBObjectStore) => IDBRequest<T>,
 ): Promise<T> {
   const db = await openDb();
   return new Promise<T>((resolve, reject) => {
-    const transaction = db.transaction(NOTES, mode);
-    const request = run(transaction.objectStore(NOTES));
+    const transaction = db.transaction(name, mode);
+    const request = run(transaction.objectStore(name));
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
     transaction.onabort = () => reject(transaction.error);
@@ -53,16 +65,50 @@ async function withStore<T>(
 
 /** 新しく書いた順に項目を返す。 */
 export async function listNotes(): Promise<GrammarNote[]> {
-  const all = await withStore('readonly', (store) => store.getAll() as IDBRequest<GrammarNote[]>);
+  const all = await withStore(
+    NOTES,
+    'readonly',
+    (store) => store.getAll() as IDBRequest<GrammarNote[]>,
+  );
   return byRecent(all);
 }
 
 export function saveNote(note: GrammarNote): Promise<IDBValidKey> {
-  return withStore('readwrite', (store) => store.put(note));
+  return withStore(NOTES, 'readwrite', (store) => store.put(note));
 }
 
 export function deleteNote(id: string): Promise<undefined> {
-  return withStore('readwrite', (store) => store.delete(id));
+  return withStore(NOTES, 'readwrite', (store) => store.delete(id));
+}
+
+export function loadDrill(noteId: string): Promise<Drill | undefined> {
+  return withStore(
+    DRILLS,
+    'readonly',
+    (store) => store.get(noteId) as IDBRequest<Drill | undefined>,
+  );
+}
+
+export function saveDrill(drill: Drill): Promise<IDBValidKey> {
+  return withStore(DRILLS, 'readwrite', (store) => store.put(drill));
+}
+
+export function deleteDrill(noteId: string): Promise<undefined> {
+  return withStore(DRILLS, 'readwrite', (store) => store.delete(noteId));
+}
+
+/** 作った音を出す。無ければ undefined。 */
+export async function loadClip(key: string): Promise<Blob | undefined> {
+  const row = await withStore(
+    CLIPS,
+    'readonly',
+    (store) => store.get(key) as IDBRequest<{ key: string; blob: Blob } | undefined>,
+  );
+  return row?.blob;
+}
+
+export function saveClip(key: string, blob: Blob): Promise<IDBValidKey> {
+  return withStore(CLIPS, 'readwrite', (store) => store.put({ key, blob }));
 }
 
 /**

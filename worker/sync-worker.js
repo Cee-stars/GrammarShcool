@@ -19,11 +19,49 @@ const MAX_BODY = 2 * 1024 * 1024;
 /** これより短い鍵は受け付けない。短い鍵は当てられる。 */
 const MIN_KEY = 20;
 
+/** 一度に読ませる長さの上限。無料枠は字数で減るので、長い文は受けない。 */
+const TTS_MAX_CHARS = 400;
+
+/**
+ * 読み上げに使う型番。Cloudflare の側で増えたり消えたりするので、通るまで順に試す。
+ * 一つ消えただけで音が出なくなるのを防ぐ。
+ */
+const TTS_MODELS = [
+  ['@cf/deepgram/aura-2-en', (text) => ({ text, encoding: 'mp3' })],
+  ['@cf/deepgram/aura-2-en', (text) => ({ text })],
+  ['@cf/deepgram/aura-1', (text) => ({ text, encoding: 'mp3' })],
+  ['@cf/myshell-ai/melotts', (text) => ({ prompt: text, lang: 'en' })],
+];
+
+/**
+ * 前に通った型番。次はこれを最初に試す。
+ * 通らない型番を毎回ひとつずつ試すと、押してから鳴るまでがそのぶん遅い。
+ */
+let lastGoodModel = null;
+
+/** 返事の形が型番によって違う（Response だったり base64 だったり）ので、ここで吸収する。 */
+async function toAudio(got) {
+  if (!got) return null;
+
+  if (typeof got.arrayBuffer === 'function') {
+    const bytes = await got.arrayBuffer();
+    if (!bytes || bytes.byteLength < 256) return null;
+    return { bytes, type: got.headers?.get('content-type') || 'audio/mpeg' };
+  }
+
+  const base64 = got.audio ?? got.audio_base64 ?? got.result?.audio;
+  if (typeof base64 !== 'string' || base64.length < 256) return null;
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let at = 0; at < binary.length; at += 1) bytes[at] = binary.charCodeAt(at);
+  return { bytes: bytes.buffer, type: 'audio/mpeg' };
+}
+
 function corsHeaders(env) {
   return {
     // ALLOWED_ORIGIN を設定すれば、そのサイトからだけに絞れる。
     'Access-Control-Allow-Origin': env.ALLOWED_ORIGIN || '*',
-    'Access-Control-Allow-Methods': 'GET, PUT, OPTIONS',
+    'Access-Control-Allow-Methods': 'GET, PUT, POST, OPTIONS',
     'Access-Control-Allow-Headers': 'authorization, content-type',
     'Access-Control-Max-Age': '86400',
   };
@@ -90,6 +128,55 @@ export default {
       const rev = crypto.randomUUID();
       await env.SYNC.put(shelf, JSON.stringify({ payload: body.payload ?? null, rev }));
       return json({ rev }, 200, env);
+    }
+
+    /*
+     * 読み上げの音を作る。作って返すだけで、置き場には残さない。
+     * 同じ文を二度作らせないための置き場は端末側（無料枠を使い切らないため）。
+     * 鍵は上で見ているので、URL を知っただけの人には使えない。
+     */
+    if (request.method === 'POST') {
+      if (!env.AI) return json({ error: 'ai not bound' }, 500, env);
+
+      let text;
+      try {
+        text = String((await request.json()).text ?? '').trim().slice(0, TTS_MAX_CHARS);
+      } catch {
+        return json({ error: 'invalid json' }, 400, env);
+      }
+      if (!text) return json({ error: 'no text' }, 400, env);
+
+      const order = [...TTS_MODELS].sort(
+        (a, b) => (b[0] === lastGoodModel ? 1 : 0) - (a[0] === lastGoodModel ? 1 : 0),
+      );
+
+      let why = '';
+      for (const [model, input] of order) {
+        let audio = null;
+        try {
+          audio = await toAudio(await env.AI.run(model, input(text), { returnRawResponse: true }));
+        } catch (error) {
+          why = `${model}: ${error?.message ?? error}`;
+          continue;
+        }
+        if (!audio) {
+          why = `${model}: empty`;
+          continue;
+        }
+
+        lastGoodModel = model;
+        return new Response(audio.bytes, {
+          status: 200,
+          headers: {
+            'content-type': audio.type,
+            'cache-control': 'no-store',
+            'x-tts-model': model,
+            ...corsHeaders(env),
+          },
+        });
+      }
+
+      return json({ error: `tts failed (${why})` }, 502, env);
     }
 
     return json({ error: 'method not allowed' }, 405, env);
