@@ -59,7 +59,7 @@ function deviceVoice(): SpeechSynthesisVoice | null {
   return [...english].sort((a, b) => score(b) - score(a))[0] ?? null;
 }
 
-function speakOnDevice(text: string): boolean {
+function speakOnDevice(text: string, rate: number): boolean {
   const synth = window.speechSynthesis;
   if (!synth || typeof SpeechSynthesisUtterance !== 'function') return false;
 
@@ -67,7 +67,7 @@ function speakOnDevice(text: string): boolean {
     synth.cancel();
     const said = new SpeechSynthesisUtterance(text);
     said.lang = 'en-US';
-    said.rate = 0.95;
+    said.rate = rate;
     const voice = deviceVoice();
     if (voice) said.voice = voice;
     synth.speak(said);
@@ -115,7 +115,11 @@ export interface Spoken {
  * 読み上げる。押した側は結果を見て、落ちたときだけ理由を出せばよい。
  * 投げないのは、鳴らないうえに理由も出ない状態を作らないため。
  */
-export async function speak(text: string, settings: SyncSettings | null): Promise<Spoken> {
+export async function speak(
+  text: string,
+  settings: SyncSettings | null,
+  rate = 1,
+): Promise<Spoken> {
   const say = text.trim();
   if (say === '') return { ok: false, via: 'none', message: '読む文がありません。' };
 
@@ -130,18 +134,21 @@ export async function speak(text: string, settings: SyncSettings | null): Promis
 
       player.src = playing;
       player.currentTime = 0;
+      // 遅くしても声が低くならないようにする。音程が下がると別の音に聞こえてしまう。
+      player.preservesPitch = true;
+      player.playbackRate = rate;
       await player.play();
       return { ok: true, via: 'ai' };
     } catch (error) {
       // 置き場が落ちていても練習は続けられるほうがよいので、端末の声に移る。
       const message = error instanceof Error ? error.message : '音を鳴らせませんでした。';
-      return speakOnDevice(say)
+      return speakOnDevice(say, rate)
         ? { ok: true, via: 'device', message }
         : { ok: false, via: 'none', message };
     }
   }
 
-  return speakOnDevice(say)
+  return speakOnDevice(say, rate)
     ? { ok: true, via: 'device' }
     : { ok: false, via: 'none', message: 'この端末では読み上げできません。' };
 }

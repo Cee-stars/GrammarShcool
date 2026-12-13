@@ -16,6 +16,16 @@ import { GrowTextarea } from './GrowTextarea';
 
 type Phase = 'intro' | 'quiz' | 'done';
 
+/** 聞く速さ。ゆっくりで形を掴んでから、普通の速さに戻して確かめる。 */
+const RATES = [0.75, 0.85, 1] as const;
+
+const RATE_KEY = 'grammarshcool.rate';
+
+function savedRate(): number {
+  const stored = Number(localStorage.getItem(RATE_KEY));
+  return RATES.includes(stored as (typeof RATES)[number]) ? stored : 1;
+}
+
 interface Props {
   note: GrammarNote;
   /** 置き場の設定。あれば AI の声、無ければ端末の声で読む。 */
@@ -40,19 +50,32 @@ export function DrillPanel({ note, voice }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [said, setSaid] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
+  // 速さは項目をまたいで持ち越す。毎回選び直すものではないので。
+  const [rate, setRate] = useState(savedRate);
 
   const prompt = useMemo(() => buildPrompt(note, drill), [note, drill]);
   const item: DrillItem | null = drill?.items[at] ?? null;
 
   const play = useCallback(
-    (text: string) => {
+    (text: string, speed = rate) => {
       unlock();
-      void speak(text, voice).then((result) => {
+      void speak(text, voice, speed).then((result) => {
         setSaid(result.ok && !result.message ? null : (result.message ?? null));
       });
     },
-    [voice],
+    [voice, rate],
   );
+
+  /** 速さを選んだら、その場でもう一度鳴らす。選ぶのは「この速さで聞きたい」ということなので。 */
+  const changeRate = (next: number, text: string | null) => {
+    setRate(next);
+    try {
+      localStorage.setItem(RATE_KEY, String(next));
+    } catch {
+      // 覚えられなくても、この回は選んだ速さで鳴る。
+    }
+    if (text) play(text, next);
+  };
 
   // 問題が変わったら読み上げる。押す手間を一つ減らす（聞くのが目的なので）。
   const spoken = useRef<string | null>(null);
@@ -223,6 +246,21 @@ export function DrillPanel({ note, voice }: Props) {
         <button type="button" className="primary drill-play" onClick={() => play(item.en)}>
           ▶ もう一度聞く
         </button>
+
+        <div className="segmented small drill-rate" role="group" aria-label="聞く速さ">
+          {RATES.map((speed) => (
+            <button
+              key={speed}
+              type="button"
+              aria-pressed={rate === speed}
+              className={rate === speed ? 'on' : undefined}
+              onClick={() => changeRate(speed, item.en)}
+            >
+              {speed.toFixed(2).replace(/0$/, '')}倍
+            </button>
+          ))}
+        </div>
+
         {said && <p className="hint warn">{said}</p>}
 
         <p className="drill-q">{item.q}</p>

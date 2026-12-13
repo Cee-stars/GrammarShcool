@@ -781,3 +781,13 @@ th {
   max-height: 320px;
   overflow: auto;
 }
+
+/* 聞く速さ。押す回数が多いので、再生の釦のすぐ下に置く。 */
+.drill-rate {
+  justify-self: center;
+}
+
+.drill-rate button {
+  min-width: 68px;
+  font-variant-numeric: tabular-nums;
+}
