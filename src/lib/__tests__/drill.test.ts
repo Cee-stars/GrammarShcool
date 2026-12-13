@@ -55,6 +55,13 @@ describe('buildPrompt', () => {
     expect(prompt).toContain('What I want is a new watch.');
   });
 
+  it('日本語として二通りに読める質問を作らせない', () => {
+    // 「わくわくしているのは？」は「〜のは遠足だ」とも読めて、どちらの選択肢も正しく見える。
+    const prompt = buildPrompt(note(), null);
+    expect(prompt).toContain('答えの種類が分かる形で書く');
+    expect(prompt).toContain('わくわくしているのは誰？');
+  });
+
   it('履歴が無ければ「なし」と書く（空欄のまま渡さない）', () => {
     const prompt = buildPrompt(note(), null);
     expect(prompt).toContain('- 前回間違えた文：\nなし');
