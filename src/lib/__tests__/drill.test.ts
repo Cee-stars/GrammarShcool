@@ -55,6 +55,13 @@ describe('buildPrompt', () => {
     expect(prompt).toContain('What I want is a new watch.');
   });
 
+  it('書き出し用の見出しを混ぜない（ノートの中身だけ渡す）', () => {
+    const prompt = buildPrompt(note(), null);
+    expect(prompt).toContain('## 関係代名詞 what');
+    expect(prompt).not.toContain('に書き出し');
+    expect(prompt).not.toContain('学んだ順に並んでいる');
+  });
+
   it('日本語として二通りに読める質問を作らせない', () => {
     // 「わくわくしているのは？」は「〜のは遠足だ」とも読めて、どちらの選択肢も正しく見える。
     const prompt = buildPrompt(note(), null);

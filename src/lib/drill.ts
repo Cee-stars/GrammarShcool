@@ -59,9 +59,11 @@ const LIST_LIMIT = 40;
  * 間違えた文と使用済みの文も一緒に渡すので、回を重ねるほど自分向きになる。
  */
 export function buildPrompt(note: GrammarNote, drill: Drill | null): string {
-  const body = toMarkdown([note])
-    .replace(/^#[^\n]*\n+/, '')
-    .trim();
+  // 書き出しの見出し（「# 文法メモ」と、何件・いつ書き出したかの行）は問題を作るのに要らない。
+  // 混ざっていると、ノートの中身ではないものまで材料にされてしまう。
+  const whole = toMarkdown([note]);
+  const head = whole.indexOf('## ');
+  const body = (head === -1 ? whole : whole.slice(head)).trim();
   const wrong = drill?.wrong ?? [];
   const used = drill?.used ?? [];
 
